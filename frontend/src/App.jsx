@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { School, BookOpen, ShieldCheck, LogOut, Download, UserPlus, PlusCircle } from 'lucide-react';
+import { School, BookOpen, ShieldCheck, LogOut, Download, UserPlus, PlusCircle, Eye, EyeOff } from 'lucide-react';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL || 'https://plataforma-integral.onrender.com';
 
 export default function App() {
   const [usuario, setUsuario] = useState(null);
-  const [email, setEmail] = useState('admin@arequipa.edu.pe');
-  const [password, setPassword] = useState('Admin2026*');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [mostrarClave, setMostrarClave] = useState(false);
   const [errorLogin, setErrorLogin] = useState('');
   const [tab, setTab] = useState('C1');
 
@@ -47,9 +48,21 @@ export default function App() {
     try {
       const res = await axios.post(`${API_URL}/api/c3/login`, { email, password });
       setUsuario(res.data.usuario);
+      setPassword('');
+      setMostrarClave(false);
     } catch (err) {
+      setPassword('');
+      setMostrarClave(false);
       setErrorLogin(err.response?.data?.detail || 'Error al iniciar sesión');
     }
+  };
+
+  const handleLogout = () => {
+    setUsuario(null);
+    setEmail('');
+    setPassword('');
+    setMostrarClave(false);
+    setErrorLogin('');
   };
 
   const registrarEstudiante = async (e) => {
@@ -96,26 +109,39 @@ export default function App() {
             <h1 className="text-2xl font-bold text-slate-900">I.E.P. "Señor de Arequipa"</h1>
             <p className="text-sm text-slate-500 mt-1">Plataforma Integral Web — Ayacucho</p>
           </div>
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700">Correo Institucional</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="usuario@arequipa.edu.pe"
+                autoComplete="off"
                 className="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"
                 required
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700">Contraseña</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"
-                required
-              />
+              <div className="relative mt-1">
+                <input
+                  type={mostrarClave ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Ingrese su contraseña"
+                  autoComplete="new-password"
+                  className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setMostrarClave(!mostrarClave)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-700"
+                >
+                  {mostrarClave ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
             {errorLogin && <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{errorLogin}</p>}
             <button
@@ -146,7 +172,7 @@ export default function App() {
             {usuario.nombre} ({usuario.rol})
           </span>
           <button
-            onClick={() => setUsuario(null)}
+            onClick={handleLogout}
             className="flex items-center gap-1 text-sm bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg"
           >
             <LogOut size={16} /> Salir
